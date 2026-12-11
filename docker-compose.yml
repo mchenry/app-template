@@ -1,0 +1,20 @@
+# Run the app in Docker:
+#
+#   source setup.sh                 # loads APP_NAME, APP_PORT and any *_key.txt keys into your shell
+#   docker compose up --build       # then open http://localhost:8200; Ctrl-C to stop
+#   docker compose up -d --build    # or run it in the background; stop with: docker compose down
+#
+# The environment list below has NAMES only: Compose passes those values on from your shell, so no
+# secret is ever written here. Add a line for each key your app uses (e.g. GEMINI_API_KEY).
+services:
+  app:
+    build: .
+    image: my-app
+    environment:
+      - APP_NAME
+      - GEMINI_API_KEY
+    ports:
+      - "${APP_PORT:-8200}:8200"
+    volumes:
+      - ./data:/app/data            # your saved data stays in this folder, not in the container
+    restart: unless-stopped

@@ -1,0 +1,20 @@
+# Secrets: never put into the image (they're passed in as environment variables).
+*_key.txt
+setup.sh
+
+# Data is mounted at runtime, not built in.
+data/
+
+# Made on each computer.
+.venv/
+__pycache__/
+*.pyc
+*.app/
+app/
+*.log
+
+# Version control, OS and editor files.
+.git/
+.gitignore
+.DS_Store
+.claude/

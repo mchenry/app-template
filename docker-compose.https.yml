@@ -1,0 +1,46 @@
+# For putting the app on a server for others, with real HTTPS. Adapted from docent's setup.
+# Traefik (a small gatekeeper program) sits in front, gets a free trusted certificate from
+# Let's Encrypt, renews it automatically, and passes visitors through to the app.
+#
+#   source setup.sh
+#   export APP_HOSTNAME=myapp.example.edu    # a DNS name pointing at the server
+#   export ACME_EMAIL=you@example.edu        # for certificate expiry notices
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+#
+# The server must be reachable from the internet on ports 80 and 443.
+# Note: the template has no logins. Anyone who can reach the address can use it, so add sign-in
+# (ask a developer or IT) before putting anything private on a public server.
+services:
+  traefik:
+    image: traefik:v3.1
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?set ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+    restart: unless-stopped
+
+  app:
+    ports: !reset []            # not published directly; reachable only through Traefik
+    expose:
+      - "8200"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.app.rule=Host(`${APP_HOSTNAME:?set APP_HOSTNAME}`)
+      - traefik.http.routers.app.entrypoints=websecure
+      - traefik.http.routers.app.tls.certresolver=le
+      - traefik.http.services.app.loadbalancer.server.port=8200
+
+volumes:
+  letsencrypt:

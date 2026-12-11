@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My App</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand" id="appName">My App</div>
+  <div class="spacer"></div>
+  <button id="themeToggle" class="ghost" type="button" aria-label="Switch light or dark mode">◐</button>
+</header>
+
+<main>
+  <section class="card intro">
+    <h1>This is a placeholder, not your app (yet)</h1>
+    <p>The to-do list below is only here to show that everything works on your computer.
+      You don't need to use it.</p>
+    <ol class="steps">
+      <li><strong>Check it works</strong> (optional): add an item, close this window, open the app again.
+        If the item is still there, everything is set up.</li>
+      <li><strong>Build your app:</strong> open this folder in the Claude desktop app (Code tab) and describe
+        the app you want. For example: <em>"Turn this into a reading list with title, author, link and a 'read' checkbox."</em></li>
+      <li><strong>Claude replaces this page</strong> with your app. Then you use it like any other app.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Example: to-do list <span class="muted tag">placeholder</span></h2>
+    <form id="addForm" class="add-row">
+      <label for="newText" class="visually-hidden">New item</label>
+      <input id="newText" type="text" placeholder="Add something…" autocomplete="off" maxlength="500">
+      <button type="submit">Add</button>
+    </form>
+    <p id="error" class="error" role="alert" hidden></p>
+    <ul id="items" class="items" aria-live="polite"></ul>
+    <p id="empty" class="muted empty" hidden>Nothing here yet. Add your first item above.</p>
+  </section>
+</main>
+
+<footer class="muted">
+  <span id="status">Connecting…</span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

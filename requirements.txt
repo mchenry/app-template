@@ -1,0 +1,2 @@
+fastapi    # the web server framework
+uvicorn    # runs the server

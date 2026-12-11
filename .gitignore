@@ -1,0 +1,13 @@
+# Secrets: API keys live in *_key.txt files and must never be committed.
+*_key.txt
+
+# Made on each computer, not shared.
+.venv/
+__pycache__/
+*.app/
+app/build/
+*.log
+.DS_Store
+
+# Your app's saved data. Remove this line if the data should be shared in git.
+data/
