@@ -5,9 +5,14 @@
 .venv/
 __pycache__/
 *.app/
+!Open in Claude.app/
 app/build/
 *.log
 .DS_Store
 
 # Your app's saved data. Remove this line if the data should be shared in git.
 data/
+
+# Remembers that Claude was opened for this folder (run.sh, first start).
+.claude-opened
+install.log

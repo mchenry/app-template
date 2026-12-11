@@ -121,12 +121,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
             if up { self.web.load(URLRequest(url: self.url)); return }
             guard let p = self.server, p.isRunning else {
                 if self.logTail().contains("needs Python 3.10") {
-                    // setup.sh found no new-enough Python: say so plainly (run.sh opens the download page).
+                    // setup.sh found no new-enough Python: offer to install it from python.org.
                     self.page("\(appName) needs Python 3.10 or newer",
                               "<p>This computer doesn't have it yet. Macs come with an older Python that's too old for this app.</p>" +
-                              "<ol><li>Download Python from <a href='https://www.python.org/downloads/' style='color:#6b9cf0'>python.org/downloads</a>.</li>" +
-                              "<li>Open the downloaded file and follow the installer.</li>" +
-                              "<li>Quit \(appName) and open it again.</li></ol>")
+                              "<p>I can install it for you from <b>python.org</b>, the official site. Apple's Installer will open: " +
+                              "click <b>Continue</b>, <b>Agree</b> and <b>Install</b>, then type your Mac password.</p>" +
+                              "<p><a href='app-action:install-python' style='display:inline-block;background:#6b9cf0;color:#0d1117;" +
+                              "padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600'>Install Python</a></p>" +
+                              "<p style='color:#8b93a5'>Or install it yourself from " +
+                              "<a href='https://www.python.org/downloads/' style='color:#6b9cf0'>python.org/downloads</a>, " +
+                              "then quit \(appName) and open it again.</p>")
                     return
                 }
                 self.page("The server stopped while starting",
@@ -149,6 +153,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
                 return
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.waitForServer() }
+        }
+    }
+
+    // ------------------------------------------------------------------ installing Python (with the person's OK)
+    var installer: Process?
+
+    func installPython() {
+        guard let root = root, installer == nil else { return }
+        let script = root.appendingPathComponent("app/install-python.sh")
+        let log = root.appendingPathComponent("install.log")
+        page("Installing Python…",
+             "<p>Downloading the official installer from python.org. In a moment Apple's <b>Installer</b> window opens " +
+             "(it may be behind this one): click <b>Continue</b>, <b>Agree</b> and <b>Install</b>, then type your Mac password.</p>" +
+             "<p style='color:#8b93a5'>\(appName) starts by itself when Python is installed.</p>", spinner: true)
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/bash")
+        p.arguments = ["-lc", "exec \"$0\" --yes", script.path]
+        p.currentDirectoryURL = root
+        FileManager.default.createFile(atPath: log.path, contents: nil)
+        if let h = try? FileHandle(forWritingTo: log) { p.standardOutput = h; p.standardError = h }
+        p.terminationHandler = { proc in
+            DispatchQueue.main.async {
+                self.installer = nil
+                if proc.terminationStatus == 0 {
+                    self.waited = 0
+                    self.permissionHintShown = false
+                    self.startServer(root)          // Python's there now: start the app
+                } else {
+                    let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
+                    self.page("Python wasn't installed",
+                              "<pre>\(self.esc(text.split(separator: "\n").suffix(12).joined(separator: "\n")))</pre>" +
+                              "<p><a href='app-action:install-python' style='color:#6b9cf0'>Try again</a> · " +
+                              "<a href='https://www.python.org/downloads/' style='color:#6b9cf0'>Install it yourself from python.org</a></p>")
+                }
+            }
+        }
+        do { try p.run(); installer = p } catch {
+            page("Couldn't start the installer", "<p>\(esc(error.localizedDescription))</p>")
         }
     }
 
@@ -258,6 +300,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if action.request.url?.absoluteString == "app-action:install-python" {   // the Install Python button
+            decisionHandler(.cancel)
+            installPython()
+            return
+        }
         if let u = action.request.url, u.host != url.host || u.port != url.port, ["http", "https"].contains(u.scheme ?? "") {
             NSWorkspace.shared.open(u)   // other sites open in the normal browser
             decisionHandler(.cancel)

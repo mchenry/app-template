@@ -30,7 +30,31 @@ yours is to build it and explain it.
   keep it that way unless the owner agrees otherwise, so there's nothing to install.
 - `data/`: saved data, JSON files written atomically under a lock. Fine for one person's app; if it
   needs many users or lots of data, suggest SQLite (built into Python) and explain why.
-- `config.sh`: `APP_NAME` and `APP_PORT`, read by setup.sh, run.sh, the Mac app build and Docker.
+- `config.sh`: `APP_NAME`, `APP_PORT` and `OPEN_CLAUDE_ON_FIRST_START`, read by setup.sh, run.sh,
+  the Mac app build and Docker.
+- First start: if no Python 3.10+ is found on a Mac, `run.sh` (in Terminal) or the app window's
+  **Install Python** button runs `app/install-python.sh`, which downloads the newest stable python.org
+  installer, checks its Python Software Foundation signature and opens Apple's Installer (the person
+  approves and types their password). Once the server first answers, `run.sh` runs
+  `app/open-claude.sh FOLDER --first`, which opens `claude://code/new?folder=…&q=…` (a new Claude Code
+  session on this folder, first message prefilled), and records the folder in `.claude-opened`, so it
+  happens once per app copy, never for the template folder itself (any folder named `*app-template`).
+- `Open in Claude.app` / `Open in Claude.bat`: double-click to reopen Claude on the folder later. Same
+  link; the message depends on the folder (this template's apps: "let's keep working on my app";
+  anything else: "existing software", explain first, run nothing without asking, safety net first).
+  The Mac app is built from `app/open-in-claude.applescript` + `app/open-claude.sh` by
+  `app/build-opener.sh` and is kept in git (unlike the app window). Keep the Mac and Windows messages
+  in step.
+- Windows: `Start.bat` runs `run.ps1` (Windows PowerShell 5.1: no PowerShell 7-only syntax, ASCII
+  only). It reads `config.sh` for the name/port, loads `*_key.txt`, finds Python 3.10+ (`py -3`,
+  `python`, the per-user python.org folder), offers `app/install-python.ps1` (python.org installer,
+  signature-checked, per-user, no admin), keeps `.venv\Scripts` with a `.venv\.made-in` marker, opens
+  an Edge `--app` window, and opens the same `claude://` link once per copy. Keep run.sh and run.ps1
+  in step when changing either. `.gitattributes` keeps `.bat`/`.ps1` in Windows line endings (CRLF):
+  save those files with CRLF, or git warns that it will convert them.
+- **If you were opened by that first message:** the owner has just made this app from the template.
+  Read README.md, then ask what they want the app to do, in plain language, a question or two at a
+  time. Then replace the placeholder (below).
 - `setup.sh` (sourced): loads `*_key.txt` files as `<NAME>_API_KEY` environment variables, and
   creates/updates `.venv` from `requirements.txt`. `run.sh`: starts it (`--open`, `--app`, `--port`).
   `Start.command`: double-click on a Mac. `app/`: the Mac window (Swift, built by `app/build.sh`).

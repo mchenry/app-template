@@ -18,3 +18,6 @@ app/
 .gitignore
 .DS_Store
 .claude/
+.claude-opened
+install.log
+Open in Claude.*

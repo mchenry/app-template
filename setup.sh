@@ -66,6 +66,10 @@ fi
 if [ ! -f "$_ST_DIR/.venv/bin/activate" ]; then
   if [ -z "$_ST_PY" ]; then
     export APP_NEEDS_PYTHON=1
+    if [ -n "$APP_OFFER_PYTHON_INSTALL" ]; then
+      # run.sh is about to offer to install it, and explains how.
+      echo "$APP_NAME needs Python 3.10 or newer, and this computer doesn't have it yet. (Macs come with an older one.)" >&2
+    else
     cat >&2 <<EOF
 
   $APP_NAME needs Python 3.10 or newer, and this computer doesn't have it yet.
@@ -76,6 +80,7 @@ if [ ! -f "$_ST_DIR/.venv/bin/activate" ]; then
     3. Start $APP_NAME again.
 
 EOF
+    fi
   else
     echo "$APP_NAME: setting up Python in .venv (first time only, under a minute)"
     "$_ST_PY" -m venv "$_ST_DIR/.venv" && "$_ST_DIR/.venv/bin/pip" install -q -r "$_ST_DIR/requirements.txt" \

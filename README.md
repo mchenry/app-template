@@ -24,6 +24,21 @@ Close the window to stop it. The first start sets up Python and takes a minute o
 > Documents folder** (or Desktop, or Downloads: wherever this folder is). Click **Allow**: the app
 > needs to read its own files. The window reminds you if it's waiting on this.
 
+**No Python yet?** On a Mac the app offers to install it for you from python.org: it downloads the
+official installer, checks it's genuine, and opens Apple's Installer, where you click Continue,
+Agree and Install and type your Mac password. (In Terminal it asks first; in the app window it's the
+**Install Python** button.) You can also run `app/install-python.sh` yourself.
+
+**The first time your app starts, Claude opens on it.** If you have the Claude desktop app, a new
+Claude session opens on this folder with a first message already typed. Confirm the folder, press
+Enter, and Claude asks what you'd like your app to do. (This happens once per app. Turn it off with
+`OPEN_CLAUDE_ON_FIRST_START=0` in `config.sh`. The template itself doesn't do it: make a copy first.)
+
+**To work on your app with Claude again later,** double-click **`Open in Claude`** in this folder
+(`Open in Claude.app` on a Mac, `Open in Claude.bat` on Windows). A new Claude session opens on the
+folder with a first message ready: *"Let's keep working on my app…"*. Confirm the folder, then press
+Enter. See [Open in Claude](#open-in-claude) below.
+
 **From a terminal**, in this folder:
 
 | Command | What happens |
@@ -32,6 +47,15 @@ Close the window to stop it. The first start sets up Python and takes a minute o
 | `./run.sh --open` | The same, and opens your browser for you. |
 | `./run.sh --app` | Opens the app in its own window; closing the window stops the server. |
 | `./run.sh --port 9000` | Uses a different port (if 8200 is busy). |
+
+**On Windows:** double-click **`Start.bat`**. The app opens in its own window (Microsoft Edge's app
+mode, with no tabs or address bar), and a black window alongside it runs the server. Close the app
+window to stop it. If Python 3.10 or newer is missing, it offers to install it from python.org for
+your Windows account only, so no administrator password is needed. The first time an app copy starts,
+Claude opens on it, as on a Mac. In PowerShell, `.\run.ps1` takes the same options as `./run.sh`.
+
+> Windows may warn that `Start.bat` came from the internet: click **More info**, then **Run anyway**.
+> **Not yet tested on a real Windows computer.** Please report what happens.
 
 **With Docker** (the same on any computer that has Docker):
 
@@ -47,7 +71,8 @@ docker compose up --build
 - **Python 3.10 or newer**, from [python.org](https://www.python.org/downloads/). Macs come with an
   older Python (3.9) that's too old. If the app can't find a new-enough one, it says so in plain words
   and opens the download page for you; install it, then start the app again.
-- **A Mac or Linux computer** for the start options above. On Windows, use Docker.
+- **A Mac, Windows 10/11 or Linux computer.** The app window is a small Mac app on a Mac and Edge on
+  Windows; Linux uses Chrome/Edge/Brave or your browser.
 - **For the app window on a Mac** (optional): Xcode's command-line tools. Without them, `--app`
   uses Chrome, Edge or Brave in "app" mode instead, or just your browser.
 - **For Docker** (optional): Docker Desktop.
@@ -74,6 +99,10 @@ packages listed in `requirements.txt`:
 | `requirements.txt` | Python packages the server uses | (Claude adds to this when needed) |
 | `*_key.txt` | API keys, one per file, e.g. `gemini_key.txt` | (never shared; see below) |
 | `setup.sh`, `run.sh`, `Start.command` | Setting up and starting | usually nothing |
+| `app/install-python.sh` | Installs Python from python.org on a Mac, if it's missing (asks first) | nothing |
+| `Start.bat`, `run.ps1`, `app/install-python.ps1` | The same for Windows | nothing |
+| `Open in Claude.app`, `Open in Claude.bat` | Open a Claude session on this folder (Mac, Windows) | nothing; copy into other projects too |
+| `app/open-claude.sh`, `app/open-in-claude.applescript`, `app/build-opener.sh` | What's behind `Open in Claude.app`, and how to rebuild it | the messages, if you like |
 | `app/` | The Mac app window, and its icon (`app/icon.png`) | usually nothing; replace `icon.png` with your own square PNG (1024×1024), or ask Claude to redraw it |
 | `Dockerfile`, `docker-compose*.yml` | Docker, and putting it on a server with HTTPS | — |
 | `CLAUDE.md` | Instructions Claude reads when working on this app | your own preferences |
@@ -83,7 +112,9 @@ packages listed in `requirements.txt`:
 1. **Copy this whole folder** and give the copy your app's name (for example `reading-list`).
 2. **Name the app** in the copy's `config.sh`: change `My App` to your app's name. That's the name
    on the window, in the Dock and at the top of the page.
-3. **Open the folder in the Claude desktop app** (Code tab) and describe what you want, for example:
+3. **Start the copy** (double-click its `Start.command`). Claude opens on the folder by itself; press
+   Enter to send the first message. (Or open the folder in the Claude desktop app's Code tab yourself.)
+   Then describe what you want, for example:
    - *"Turn this into a reading list: title, author, link and a 'read' checkbox."*
    - *"Add a page where I can upload a CSV and see a summary."*
    - *"Use the Gemini API to suggest a title for each item."* (needs a key; see below)
@@ -91,6 +122,39 @@ packages listed in `requirements.txt`:
 
 Keep a copy that works before big changes (or ask Claude to set up git for you, which keeps every
 version).
+
+## Open in Claude
+
+`Open in Claude.app` (Mac) and `Open in Claude.bat` (Windows) open a new Claude session on the
+folder they're in, in the Claude desktop app, with a first message already typed. Claude asks you to
+confirm the folder, and nothing is sent until you press Enter.
+
+**In your app's folder**, the message is *"Let's keep working on my app, "Reading List". I'm not a
+programmer. Please read README.md and CLAUDE.md, have a look at what the app does now, then ask me
+what I'd like to change or add."*
+
+**It also works for software that didn't come from this template.** Copy `Open in Claude` into the
+top folder of any project you want to change (a tool someone gave you, an old app of your team's) and
+double-click it. There the message is more careful, because that software could do anything when
+it runs:
+
+> This folder has existing software that I'd like to change. I'm not a programmer. First, look
+> through it and explain in plain words what it is, what it does and how it's put together. Don't
+> change or run anything yet: before running anything, tell me what it would do and ask me. Then,
+> before we change anything, help me set up a safety net so I can always get back to how it is now
+> (a saved copy, or git), and ask me what I'd like to change.
+
+Good to know:
+- **It doesn't change the folder.** The only thing added is the file itself.
+- **First time on a Mac:** if it says it's from an unidentified developer, right-click it, choose
+  **Open**, then **Open** again. On Windows, if it warns the file came from the internet, click
+  **More info**, then **Run anyway**.
+- **You need the Claude desktop app** ([claude.ai/download](https://claude.ai/download)); if it's
+  missing, it offers to take you there.
+- To change the messages: `app/open-claude.sh` (Mac; then run `app/build-opener.sh` to rebuild the
+  app) and `Open in Claude.bat` (Windows). Keep them in step.
+- **Not yet tried on screen:** the link and messages were checked, but not seen opening in Claude, and
+  the Windows file hasn't been run on Windows.
 
 ## API keys
 

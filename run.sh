@@ -29,22 +29,54 @@ for a in "$@"; do
 done
 export APP_PORT="$port"
 
-source ./setup.sh
-if [ ! -x .venv/bin/python ]; then
-  if [ -n "$APP_NEEDS_PYTHON" ]; then
-    # setup.sh has already explained; on a Mac, also open the download page.
-    if [ "$(uname)" = Darwin ] && open "https://www.python.org/downloads/" 2>/dev/null; then
-      echo "  I've opened the Python download page in your browser."
-    fi
-  else
-    echo "Python isn't set up, so $APP_NAME can't start (see the message above)."
+# On a Mac with someone at the keyboard, a missing Python is offered as an install (from python.org)
+# rather than a list of steps. Started from the app window, the window offers it instead.
+offer=""
+[ "$(uname)" = Darwin ] && [ -t 0 ] && offer=1
+APP_OFFER_PYTHON_INSTALL="$offer" source ./setup.sh
+if [ ! -x .venv/bin/python ] && [ -n "$APP_NEEDS_PYTHON" ] && [ -n "$offer" ]; then
+  if app/install-python.sh; then
+    echo
+    source ./setup.sh   # now set up .venv with the new Python
   fi
+fi
+if [ ! -x .venv/bin/python ]; then
+  [ -n "$APP_NEEDS_PYTHON" ] || echo "Python isn't set up, so $APP_NAME can't start (see the message above)."
   exit 1
 fi
-[ "$mode" = server ] && exec .venv/bin/python server.py "${args[@]}"
 
 url="http://localhost:$port"
 up() { curl -s -o /dev/null --max-time 1 "$url/api/status"; }
+
+# The first time this app's folder starts (on a Mac with the Claude desktop app), open a new Claude
+# Code session on it, with a first message typed in for the person to send (app/open-claude.sh, the
+# same thing "Open in Claude.app" does). A copy of the folder counts as a new app, so the marker
+# records which folder it was. Never for the template itself (any folder named *app-template).
+# Turn off in config.sh. Later, double-click "Open in Claude.app" to open Claude again.
+open_claude_once() {
+  [ "${OPEN_CLAUDE_ON_FIRST_START:-1}" = 1 ] && [ "$(uname)" = Darwin ] || return 0
+  case "$(basename "$PWD")" in
+    *app-template)
+      echo "Tip: this is the template itself. Copy the folder and give the copy your app's name;"
+      echo "starting the copy opens Claude on it, ready for you to describe your app."
+      return 0 ;;
+  esac
+  [ "$(cat .claude-opened 2>/dev/null)" = "$PWD" ] && return 0
+  echo "$PWD" > .claude-opened
+  app/open-claude.sh "$PWD" --first
+  case $? in
+    0) echo "Opened a new Claude session on this folder: confirm the folder, then press Enter to send the first message."
+       echo "To open Claude on this app again later, double-click \"Open in Claude\" in this folder." ;;
+    3) echo "Next: open this folder in the Claude desktop app (Code tab) and describe the app you want."
+       echo "Get Claude at https://claude.ai/download" ;;
+  esac
+}
+
+if [ "$mode" = server ]; then
+  # In the background: once the server answers, open Claude the first time.
+  ( for _ in $(seq 1 120); do up && { open_claude_once; break; }; sleep 0.5; done ) &
+  exec .venv/bin/python server.py "${args[@]}"
+fi
 
 server=""
 stop() {
@@ -68,6 +100,7 @@ else
   done
   up || { echo "The server didn't answer on $url."; stop; exit 1; }
 fi
+open_claude_once
 
 open_in_browser() {
   open "$url" 2>/dev/null || xdg-open "$url" 2>/dev/null || echo "Open $url in your browser."
