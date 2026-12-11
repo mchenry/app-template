@@ -12,13 +12,26 @@ it changes these files for you.
 **This folder is a template: copy it, don't edit it.** Make a copy for each new app (see
 "Make it yours" below), so this one stays a clean starting point for next time.
 
+## Get it
+
+**Download:** <https://github.com/mchenry/app-template/archive/refs/heads/main.zip>
+
+Open the downloaded file to unzip it. You get a folder called `app-template-main`: that's the
+template. Move it somewhere handy (for example a folder called `Apps` in your home folder), then
+follow "Make it yours" below.
+
+(Or, if you use git: `git clone https://github.com/mchenry/app-template.git`.)
+
 ## Start it
 
 **On a Mac, the easiest way:** double-click **`Start.command`**. The app opens in its own window.
 Close the window to stop it. The first start sets up Python and takes a minute or two.
 
-> If the Mac says it can't open `Start.command` because it's from an unidentified developer:
-> right-click it, choose **Open**, then **Open** again. You only need to do this once.
+> **If the Mac says it can't open `Start.command`** (it "can't be verified" or is "from an
+> unidentified developer"): that's because it came from the internet and isn't registered with
+> Apple. Click **Done**, then open **System Settings › Privacy & Security**, scroll down, and click
+> **Open Anyway** next to `Start.command`. Confirm, and it opens. You only need to do this once per
+> file. (On macOS 14 or older: right-click it, choose **Open**, then **Open** again.)
 >
 > The first time the app window opens, your Mac may ask whether it can **access files in your
 > Documents folder** (or Desktop, or Downloads: wherever this folder is). Click **Allow**: the app
@@ -146,9 +159,9 @@ it runs:
 
 Good to know:
 - **It doesn't change the folder.** The only thing added is the file itself.
-- **First time on a Mac:** if it says it's from an unidentified developer, right-click it, choose
-  **Open**, then **Open** again. On Windows, if it warns the file came from the internet, click
-  **More info**, then **Run anyway**.
+- **First time on a Mac:** if it says it can't be verified, click **Done**, then **System Settings ›
+  Privacy & Security › Open Anyway** (as for `Start.command` above). On Windows, if it warns the file
+  came from the internet, click **More info**, then **Run anyway**.
 - **You need the Claude desktop app** ([claude.ai/download](https://claude.ai/download)); if it's
   missing, it offers to take you there.
 - To change the messages: `app/open-claude.sh` (Mac; then run `app/build-opener.sh` to rebuild the

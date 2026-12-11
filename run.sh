@@ -51,12 +51,13 @@ up() { curl -s -o /dev/null --max-time 1 "$url/api/status"; }
 # The first time this app's folder starts (on a Mac with the Claude desktop app), open a new Claude
 # Code session on it, with a first message typed in for the person to send (app/open-claude.sh, the
 # same thing "Open in Claude.app" does). A copy of the folder counts as a new app, so the marker
-# records which folder it was. Never for the template itself (any folder named *app-template).
+# records which folder it was. Never for the template itself (a folder named *app-template, or
+# *app-template-* such as app-template-main from a GitHub download).
 # Turn off in config.sh. Later, double-click "Open in Claude.app" to open Claude again.
 open_claude_once() {
   [ "${OPEN_CLAUDE_ON_FIRST_START:-1}" = 1 ] && [ "$(uname)" = Darwin ] || return 0
   case "$(basename "$PWD")" in
-    *app-template)
+    *app-template | *app-template-*)
       echo "Tip: this is the template itself. Copy the folder and give the copy your app's name;"
       echo "starting the copy opens Claude on it, ready for you to describe your app."
       return 0 ;;

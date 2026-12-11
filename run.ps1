@@ -153,7 +153,7 @@ function Get-OpenPages {
 # folder counts as a new app. Never for the template folder itself. Turn off in config.sh.
 function Open-ClaudeOnce {
     if ($OpenClaude -ne '1') { return }
-    if ((Split-Path -Leaf $Root) -like '*app-template') {
+    if (((Split-Path -Leaf $Root) -like '*app-template') -or ((Split-Path -Leaf $Root) -like '*app-template-*')) {
         Write-Host "Tip: this is the template itself. Copy the folder and give the copy your app's name;"
         Write-Host "starting the copy opens Claude on it, ready for you to describe your app."
         return
